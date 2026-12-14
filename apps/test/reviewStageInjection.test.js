@@ -253,6 +253,51 @@ describe('TEST-5: 四阶段通用模板内容可区分 (Req-2, INV-5)', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // TEST-6 / Req-3 / INV-6: 自定义覆盖生效（custom > default）
 // ─────────────────────────────────────────────────────────────────────────────
+describe('迭代任务命名提示', () => {
+    test('GIVEN 主面板创建表单 WHEN 渲染 THEN 明确支持中文并说明安全标识生成方式', () => {
+        const { buildMainPageHtml } = require('../out/webviewTemplates');
+        const html = buildMainPageHtml([], {}, {
+            isWorktreeSubview: false,
+            aiProvider: 'copilot-chat',
+            customButtons: [],
+            autoPollEnabled: false,
+        });
+
+        assert.ok(html.includes('迭代名称（支持中文）'));
+        assert.ok(html.includes('支持中文或英文；Git 分支和 Worktree 目录名会自动生成安全的 ASCII 标识。'));
+        assert.ok(!html.includes('迭代名称（英文）'));
+    });
+
+    test('GIVEN 主面板包含 Worktree 与创建入口 WHEN 渲染 THEN 使用易点击的专用按钮尺寸', () => {
+        const { buildMainPageHtml } = require('../out/webviewTemplates');
+        const html = buildMainPageHtml([{
+            task: {
+                id: 't-main',
+                name: '主面板任务',
+                desc: 'desc',
+                stage: 'writing_requirement',
+                worktreePath: 'C:\\demo\\task',
+            },
+            stats: { total: 1, todo: 1, doing: 0, done: 0, failed: 0 },
+            subTasks: [],
+            isAuto: false,
+            artifacts: {},
+            health: { severity: 'good', summary: '正常' },
+        }], {}, {
+            isWorktreeSubview: false,
+            aiProvider: 'copilot-chat',
+            customButtons: [],
+            autoPollEnabled: false,
+        });
+
+        assert.ok(html.includes('action-btn.task-worktree-btn'));
+        assert.ok(html.includes('min-height:34px'));
+        assert.ok(html.includes('action-btn action-btn--neutral task-worktree-btn'));
+        assert.ok(html.includes('action-btn action-btn--primary create-iteration-btn'));
+        assert.ok(html.includes('min-height:40px'));
+    });
+});
+
 describe('AI 快捷对话渲染覆盖基线', () => {
     test('GIVEN 快捷按钮混合有效与无效数据 WHEN 渲染任务卡片 THEN 仅有效项输出且复用同一按钮样式', () => {
         const { buildMainPageHtml } = require('../out/webviewTemplates');

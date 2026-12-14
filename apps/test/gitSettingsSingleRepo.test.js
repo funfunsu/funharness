@@ -38,4 +38,39 @@ describe('Git settings single-repo baseline', () => {
         assert.equal(descriptors[0].kind, 'mono');
         assert.equal(descriptors[0].remote, 'https://example.com/mono.git');
     });
+
+    test('rebuilds missing change-request entries for cleaned worktrees', async () => {
+        const missingWorktree = 'C:\\missing\\user-event-record';
+        const mainRepo = 'C:\\intelligent-risk-control\\repos\\mono-main';
+        const gitService = new GitService({
+            ...DEFAULT_CONFIG,
+            monorepoGit: 'http://gitlab-cn.intranet.local/team/risk.git',
+        }, '/tmp/fun-harness');
+        let inferredInput;
+
+        gitService.resolveRepoDescriptors = () => [{
+            kind: 'mono',
+            label: '仓库',
+            remote: 'http://gitlab-cn.intranet.local/team/risk.git',
+            mainDir: mainRepo,
+            worktreeDir: missingWorktree,
+        }];
+        gitService.inferChangeRequestStateByGitGraph = async (item, repoDir) => {
+            inferredInput = { item, repoDir };
+            return { state: 'merged' };
+        };
+
+        const refreshed = await gitService.refreshChangeRequestStatuses({}, missingWorktree, {
+            id: 'task-user-event',
+            name: '用户事件记录',
+            iterationBranch: 'task/user-event-record',
+            baseBranchUsed: 'sue-dev',
+        });
+
+        assert.equal(refreshed.allRequiredMerged, true);
+        assert.equal(refreshed.entries['remote-1'].state, 'merged');
+        assert.equal(refreshed.entries['remote-1'].sourceBranch, 'task/user-event-record');
+        assert.equal(refreshed.entries['remote-1'].targetBranch, 'sue-dev');
+        assert.equal(inferredInput.repoDir, mainRepo);
+    });
 });

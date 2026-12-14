@@ -956,7 +956,7 @@ export class HarnessActionsService {
 
             const iterDir = this.deps.getIterationDir(task);
             vscode.window.showInformationMessage('正在刷新各远程 PR/MR 状态...');
-            const refreshed = await this.deps.gitService.refreshChangeRequestStatuses(task.changeRequests, iterDir);
+            const refreshed = await this.deps.gitService.refreshChangeRequestStatuses(task.changeRequests, iterDir, task);
             task.changeRequests = refreshed.entries;
             this.deps.saveAndRender();
 
@@ -1895,7 +1895,7 @@ export class HarnessActionsService {
                 vscode.window.showInformationMessage(finalGate.summary);
             }
 
-            const refreshed = await this.deps.gitService.refreshChangeRequestStatuses(activeTask.changeRequests, iterDir);
+            const refreshed = await this.deps.gitService.refreshChangeRequestStatuses(activeTask.changeRequests, iterDir, activeTask);
             activeTask.changeRequests = refreshed.entries;
             this.deps.saveAndRender();
 

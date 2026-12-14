@@ -1248,12 +1248,25 @@ export class GitService {
     async refreshChangeRequestStatuses(
         entries: Record<string, FeatureChangeRequestState> | undefined,
         iterationDir: string,
+        task?: Feature,
     ): Promise<{ entries: Record<string, FeatureChangeRequestState>; allRequiredMerged: boolean }> {
         this.currentLogDir = iterationDir;
-        const current = entries || {};
         const endpoints = this.getMonorepoRemoteEndpoints();
+        const current = { ...(entries || {}) };
         const endpointMap = new Map(endpoints.map(e => [e.key, e]));
-        const repoDir = this.resolveRepoDescriptors(iterationDir)[0]?.worktreeDir || iterationDir;
+        const repoDescriptor = this.resolveRepoDescriptors(iterationDir)[0];
+        const repoDir = repoDescriptor && !fs.existsSync(repoDescriptor.worktreeDir)
+            ? repoDescriptor.mainDir
+            : (repoDescriptor?.worktreeDir || iterationDir);
+        if (task) {
+            const sourceBranch = this.deriveBranchName(task);
+            const targetBranch = this.resolveBaseBranch(task);
+            for (const endpoint of endpoints) {
+                if (!current[endpoint.key]) {
+                    current[endpoint.key] = this.buildChangeRequestEntryBase(endpoint, sourceBranch, targetBranch);
+                }
+            }
+        }
         const updated: Record<string, FeatureChangeRequestState> = {};
 
         for (const [key, item] of Object.entries(current)) {

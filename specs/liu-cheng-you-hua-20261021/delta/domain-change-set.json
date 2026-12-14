@@ -1,20 +1,23 @@
 {
   "iterationId": "liu-cheng-you-hua-20261021",
-  "basedOnBaselineVersion": "v-2f535dfd36f1",
+  "basedOnBaselineVersion": "v-80bdc83d7380",
   "sourceRevisionSet": {
-    "registryRevision": "2d7529de779daca8",
+    "registryRevision": "56723b834f61e6d0",
     "indexRevision": "2bf7e6131c13d89f",
     "domainDocRevisions": {
       "domain-knowledge": "cf9abe241d1b1bb1",
       "project-structure-init": "6685d9c7a261ca09",
-      "ai-quick-chat": ""
+      "ai-quick-chat": "",
+      "git": "",
+      "codegraph": "",
+      "auth": ""
     }
   },
-  "updatedAt": "2026-10-23T10:32:57.838Z",
+  "updatedAt": "2026-12-14T02:19:49.959Z",
   "domainChanges": [
     {
-      "canonicalDomain": null,
-      "rawDomain": "uncategorized",
+      "canonicalDomain": "domain-knowledge",
+      "rawDomain": "领域沉淀门禁",
       "reqId": "Req-1",
       "title": "领域沉淀门禁管理能力",
       "userStory": "作为迭代负责人，我希望在开发阶段点击推进时先完成一次可写领域沉淀，以确保领域基线与迭代增量已落盘后再进入提交流程。",
@@ -40,8 +43,8 @@
       "invariants": []
     },
     {
-      "canonicalDomain": null,
-      "rawDomain": "uncategorized",
+      "canonicalDomain": "domain-knowledge",
+      "rawDomain": "领域复核门禁",
       "reqId": "Req-2",
       "title": "领域复核门禁管理能力",
       "userStory": "作为审核人员，我希望任务进入完成前再做一次只读领域复核，以避免未解决冲突或不一致进入 DONE。",
@@ -67,10 +70,10 @@
       "invariants": []
     },
     {
-      "canonicalDomain": null,
-      "rawDomain": "uncategorized",
+      "canonicalDomain": "git",
+      "rawDomain": "Git 配置管理",
       "reqId": "Req-3",
-      "title": "Git 存储契约统一能力",
+      "title": "Git 配置管理能力",
       "userStory": "作为配置维护者，我希望 Git 设置只承认 Monorepo 主仓库并支持镜像远端列表，减少多仓分歧与旧字段混用。",
       "changeType": "add",
       "status": "active",
@@ -82,21 +85,22 @@
           "path": "/webview/saveGit",
           "requestShape": {
             "bb": "string",
-            "mg": "string",
+            "mg": "string?",
             "mr": "string?",
             "gmg": "string?"
           },
           "responseShape": {
             "saved": "boolean",
-            "normalizedMirrorRemotes": "string"
+            "normalizedMirrorRemotes": "string",
+            "blockedByMonorepoRequired": "boolean"
           }
         }
       ],
       "invariants": []
     },
     {
-      "canonicalDomain": null,
-      "rawDomain": "uncategorized",
+      "canonicalDomain": "codegraph",
+      "rawDomain": "CodeGraph 初始化状态判定",
       "reqId": "Req-4",
       "title": "CodeGraph 状态判定能力",
       "userStory": "作为开发者，我希望系统判断 CodeGraph 是否可用时基于真实初始化状态，避免仅有占位目录导致误判。",
@@ -116,6 +120,29 @@
             "initializedByCompensation": "boolean",
             "syncExecuted": "boolean",
             "warning": "string?"
+          }
+        }
+      ],
+      "invariants": []
+    },
+    {
+      "canonicalDomain": "git",
+      "rawDomain": "mono-main 基线同步",
+      "reqId": "Req-5",
+      "title": "本地基线更新能力",
+      "userStory": "作为开发者，我希望在主面板直接更新本地 mono-main，以便在创建/切换迭代前先拉齐基线代码。",
+      "changeType": "add",
+      "status": "active",
+      "contracts": [
+        {
+          "id": "API-5",
+          "reqId": "Req-5",
+          "method": "MESSAGE",
+          "path": "/webview/syncMainMonoRepo",
+          "requestShape": {},
+          "responseShape": {
+            "success": "boolean",
+            "message": "string"
           }
         }
       ],
