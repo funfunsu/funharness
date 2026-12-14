@@ -650,7 +650,9 @@ body{background:#111;color:#eee;padding:14px;font-family:-apple-system;padding-b
 .refresh:hover{background:#26262b;color:#eee}
 .toolbar-btn{background:#2c2c2e;color:#eee;border:none;padding:6px 10px;border-radius:8px;font-size:12px}
 .task-item{background:#222;border-radius:10px;padding:12px;margin-bottom:10px}
-.task-name{font-weight:600;margin-bottom:6px}
+.task-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.task-name{flex:1;min-width:0;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.iteration-name-hint{font-size:11px;color:#999;line-height:1.45;margin:-4px 0 8px}
 .task-desc-wrap{margin-top:4px}
 .task-desc-view{display:flex;align-items:flex-start;gap:8px}
 .task-desc{flex:1;font-size:12px;color:#999;white-space:pre-wrap;line-height:1.55;word-break:break-word}
@@ -694,6 +696,8 @@ body{background:#111;color:#eee;padding:14px;font-family:-apple-system;padding-b
 .action-btn--success:hover{background:#45d46a}
 .action-btn--neutral{background:#444;color:#eee}
 .action-btn--neutral:hover{background:#555}
+.action-btn.task-worktree-btn{flex:0 0 auto;width:auto;min-width:0;max-width:100%;min-height:34px;margin:0;padding:7px 12px;font-size:12px;line-height:1.25;white-space:nowrap}
+.action-btn.create-iteration-btn{min-height:40px;padding:10px 14px;font-size:13px;line-height:1.2}
 .action-btn--warning{background:#ff9500;color:#fff}
 .action-btn--warning:hover{background:#ffb143}
 .action-btn--danger{background:#ff3b30;color:#fff}
@@ -1042,9 +1046,9 @@ ${visibleTaskViews.map(view => {
 
     return `
 <div class="task-item" data-task-id="${t.id}" data-abnormal="${isAbnormal ? '1' : '0'}">
-${!isWorktreeSubview ? `<div style="display:flex;justify-content:space-between;align-items:center">
+${!isWorktreeSubview ? `<div class="task-heading">
 <div class="task-name">${t.name}</div>
-${t.worktreePath ? `<button class="action-btn action-btn--neutral" style="flex:none;padding:4px 10px;font-size:11px;min-width:auto" onclick="openFolderLocation('${t.id}','worktree')">📁 Worktree</button>` : ''}
+${t.worktreePath ? `<button class="action-btn action-btn--neutral task-worktree-btn" onclick="openFolderLocation('${t.id}','worktree')">📁 Worktree</button>` : ''}
 </div>` : ''}
 <div class="task-desc-wrap" id="task-desc-wrap-${t.id}">
 <div class="task-desc-view" id="task-desc-view-${t.id}">
@@ -1150,13 +1154,14 @@ ${isWorktreeSubview ? `<div class="domain-workspace-card" id="domain-workspace-p
 ${!isWorktreeSubview ? `<div class="fixed-bottom">
 <div class="input-card">
 <h4>🚀 创建迭代开发版本</h4>
-<input id="name" placeholder="迭代名称（英文）">
+<input id="name" placeholder="迭代名称（支持中文）">
+<div class="iteration-name-hint">支持中文或英文；Git 分支和 Worktree 目录名会自动生成安全的 ASCII 标识。</div>
 <textarea id="desc" rows="2" placeholder="功能描述"></textarea>
 <label style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px;font-size:12px;color:var(--vscode-descriptionForeground);cursor:pointer">
 <span>快捷模式（跳过拆解，直接开发）</span>
 <input type="checkbox" id="quickMode" style="margin:0;width:16px;height:16px;flex-shrink:0">
 </label>
-<button class="action-btn action-btn--primary" onclick="create()">创建迭代开发版本</button>
+<button class="action-btn action-btn--primary create-iteration-btn" onclick="create()">创建迭代开发版本</button>
 </div>
 </div>` : ''}
 
@@ -2189,7 +2194,7 @@ function p(x){postHarnessMessage({type:'page',page:x})}
 function create(){
     const name=document.getElementById('name').value.trim();
     const desc=document.getElementById('desc').value.trim();
-    if(!name){var ni=document.getElementById('name');if(ni){ni.style.outline='2px solid #ff3b30';ni.placeholder='请输入迭代名称（英文）';setTimeout(function(){ni.style.outline='';ni.placeholder='迭代名称（英文）';},2000);}return;}
+    if(!name){var ni=document.getElementById('name');if(ni){ni.style.outline='2px solid #ff3b30';ni.placeholder='请输入迭代名称（支持中文）';setTimeout(function(){ni.style.outline='';ni.placeholder='迭代名称（支持中文）';},2000);}return;}
     const quickMode=document.getElementById('quickMode').checked;
     postHarnessMessage({type:'create',name,desc,quickMode});
     document.getElementById('name').value='';

@@ -49,6 +49,8 @@ artifactType: requirements
 taskName: 流程优化
 requirements:
   - id: Req-1
+    domain: domain-knowledge
+    rawDomain: 领域沉淀门禁
     title: 开发阶段推进评审前必须通过可写领域沉淀门禁
     userStory: 作为迭代负责人，我希望在开发阶段点击推进时先完成一次可写领域沉淀，以确保领域基线与迭代增量已落盘后再进入提交流程。
     acceptanceCriteria:
@@ -58,6 +60,8 @@ requirements:
       - GIVEN 当前迭代与 mono-main 的领域数据不同 WHEN 用户推进评审 THEN 从 getIterationDir(task) 解析领域仓库根并加载注册表和草稿且在 domain-gate 日志记录仓库根、注册表和变更集路径
       - GIVEN 草稿与上下文基线版本经缺省为空及 trim 后不同 WHEN 执行可写门禁 THEN 刷新重投影并保存最新版本和修订集后重新加载上下文再检查冲突且记录重基版本，阻断冲突或异常时不得提交
   - id: Req-2
+    domain: domain-knowledge
+    rawDomain: 领域复核门禁
     title: 完成阶段前必须通过只读领域复核门禁
     userStory: 作为审核人员，我希望任务进入完成前再做一次只读领域复核，以避免未解决冲突或不一致进入 DONE。
     acceptanceCriteria:
@@ -68,6 +72,8 @@ requirements:
       - GIVEN 归一化后的草稿与上下文基线版本不同 WHEN 执行只读复核 THEN 刷新并保存最新版本和修订集后重新加载上下文检查，允许种子初始化和草稿及日志写入但不调用 commitChangeSet 或 commitDomainBaseline
       - GIVEN 任一领域门禁已加载上下文 WHEN 归一化后的版本相同 THEN 不执行自动重基和草稿保存；WHEN 重基、保存或重新加载异常 THEN 返回失败并阻断对应阶段推进
   - id: Req-3
+    domain: git
+    rawDomain: Git 配置管理
     title: Git 设置消息与存储契约统一为 Monorepo + mirrorRemotes
     userStory: 作为配置维护者，我希望 Git 设置只承认 Monorepo 主仓库并支持镜像远端列表，减少多仓分歧与旧字段混用。
     acceptanceCriteria:
@@ -75,6 +81,8 @@ requirements:
       - GIVEN 用户保存 Git 配置 WHEN 扩展落盘配置 THEN 必须以 mirrorRemotes 作为镜像远端主字段并避免持续写回 githubMirrorGit
       - GIVEN monorepoGit 为空 WHEN 执行 Git 初始化或提交相关流程 THEN 系统必须按仅支持 Monorepo 规则返回失败提示
   - id: Req-4
+    domain: codegraph
+    rawDomain: CodeGraph 初始化状态判定
     title: CodeGraph 已初始化判定必须基于真实状态而非目录存在
     userStory: 作为开发者，我希望系统判断 CodeGraph 是否可用时基于真实初始化状态，避免仅有占位目录导致误判。
     acceptanceCriteria:
@@ -82,6 +90,8 @@ requirements:
       - GIVEN .codegraph 目录存在但缺失有效数据库状态 WHEN 执行初始化判定 THEN 系统不得判定为已初始化
       - GIVEN 判定为未初始化 WHEN 用户执行同步操作 THEN 系统必须先尝试初始化且失败时告警并终止同步
   - id: Req-5
+    domain: git
+    rawDomain: mono-main 基线同步
     title: 主面板必须支持一键更新本地 mono-main 基线
     userStory: 作为开发者，我希望在主面板直接更新本地 mono-main，以便在创建/切换迭代前先拉齐基线代码。
     acceptanceCriteria:
